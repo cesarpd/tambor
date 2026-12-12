@@ -27,6 +27,10 @@ _archivo/
 .git_log.txt
 .git_msg
 
+# --- Notas de sesion del agente (NUNCA a git) ---
+agent.md
+AGENTS.local.md
+
 # --- Exportaciones de sesiones de agentes (registros en bruto) ---
 pi-session-*.html
 

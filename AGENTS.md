@@ -1,5 +1,9 @@
 # Bambi / ShieldStream agent guide
 
+> **Tambor fork note:** this checkout is the Tambor fork (`cesarpd/tambor`, upstream
+> `grodri99/bambi`). Session-specific state, device details and open items live in
+> `AGENTS.local.md`, which is intentionally NOT committed — read it first if it exists.
+
 ## Project overview
 
 Bambi is an Android TV streaming client written in Kotlin with Jetpack Compose, Hilt, Retrofit, AndroidX Media3, and Coil. It uses TMDB for catalog metadata, Trakt for synchronization, and user-configured debrid/source providers for playback. The app supports multiple local profiles, per-profile watch state and preferences, external subtitles, and episode release tracking.
