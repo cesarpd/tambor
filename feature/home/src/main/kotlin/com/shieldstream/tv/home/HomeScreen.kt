@@ -165,7 +165,7 @@ private fun HomeContent(
     preferTopBarFocus: Boolean,
     onTopBarFocusConsumed: () -> Unit,
 ) {
-    // Como en Bambi: el Inicio arranca en la portada (destacados + categorías); ▼ baja a las filas.
+    // Como en Tambor: el Inicio arranca en la portada (destacados + categorías); ▼ baja a las filas.
     var inRows by rememberSaveable { mutableStateOf(false) }
     var topFocus by rememberSaveable { mutableStateOf(TopFocus.HERO) }
     val saveable = rememberSaveableStateHolder()

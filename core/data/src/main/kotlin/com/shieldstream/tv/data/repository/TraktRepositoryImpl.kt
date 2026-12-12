@@ -167,6 +167,31 @@ class TraktRepositoryImpl @Inject constructor(
         }.distinct()
     }
 
+    override suspend fun userLists(profileId: String): List<com.shieldstream.tv.domain.TraktUserList> {
+        val token = validToken(profileId) ?: return emptyList()
+        val response = client.get("/users/me/lists", token)
+        if (!response.ok) throw TraktHttpException(response.code)
+        return (response.body as? JsonArray).orEmpty().mapNotNull { element ->
+            val obj = element as? JsonObject ?: return@mapNotNull null
+            val ids = obj.obj("ids") ?: return@mapNotNull null
+            val slug = ids.string("slug") ?: return@mapNotNull null
+            val name = obj.string("name") ?: slug
+            val count = obj.int("item_count") ?: 0
+            com.shieldstream.tv.domain.TraktUserList(name = name, slug = slug, itemCount = count)
+        }.distinctBy { it.slug }
+    }
+
+    override suspend fun listItems(profileId: String, listSlug: String, type: MediaType, limit: Int): List<String> {
+        val token = validToken(profileId) ?: return emptyList()
+        val kind = if (type == MediaType.MOVIE) "movies" else "shows"
+        val field = if (type == MediaType.MOVIE) "movie" else "show"
+        val response = client.get("/users/me/lists/$listSlug/items/$kind?limit=${limit.coerceIn(1, RECOMMENDATIONS_MAX)}", token)
+        if (!response.ok) throw TraktHttpException(response.code)
+        return (response.body as? JsonArray).orEmpty().mapNotNull { element ->
+            (element as? JsonObject)?.obj(field)?.obj("ids")?.int("tmdb")?.toString()
+        }.distinct()
+    }
+
     override suspend fun getRating(target: TraktRatingTarget): Int? {
         val token = validToken(profiles.active.value.id) ?: throw TraktHttpException(401)
         val kind = when (target) {

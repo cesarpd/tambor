@@ -86,6 +86,19 @@ private data class RecommendationResult(
     val rows: List<CatalogRow>,
 )
 
+private data class TraktListQuery(
+    val filter: HomeFilter,
+    val profileId: String,
+    val traktUser: String?,
+    val kids: Boolean,
+    val maxItems: Int,
+)
+
+private data class TraktListResult(
+    val query: TraktListQuery,
+    val rows: List<CatalogRow>,
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -125,9 +138,10 @@ class HomeViewModel @Inject constructor(
     private val upNextRows = MutableStateFlow<List<CatalogRow>>(emptyList())
 
     private val recommendationRows = MutableStateFlow<List<CatalogRow>>(emptyList())
+    private val traktListRows = MutableStateFlow<List<CatalogRow>>(emptyList())
 
-    private val trailingRows = combine(myListRows, recommendationRows) { listRow, recommendationRow ->
-        listRow?.plus(recommendationRow)
+    private val trailingRows = combine(myListRows, recommendationRows, traktListRows) { listRow, recommendationRow, traktLists ->
+        listRow?.plus(recommendationRow)?.plus(traktLists)
     }
 
     val uiState: StateFlow<HomeUiState> = combine(
@@ -283,6 +297,35 @@ class HomeViewModel @Inject constructor(
                         recommendationRows.value = result.rows
                     } else {
                         Log.d(TAG, "Ignoring stale recommendations for ${query.filter}")
+                    }
+                }
+        }
+
+        viewModelScope.launch {
+            combine(homeRowQuery, profiles.active) { rowQuery, profile ->
+                TraktListQuery(
+                    rowQuery.filter,
+                    profile.id,
+                    profile.traktUser,
+                    profile.kids,
+                    rowQuery.maxItems,
+                )
+            }
+                .distinctUntilChanged()
+                .onEach { traktListRows.value = emptyList() }
+                .mapLatest { query -> TraktListResult(query, buildTraktListRows(query)) }
+                .collect { result ->
+                    val profile = profiles.active.value
+                    val query = result.query
+                    if (
+                        filterFlow.value == query.filter &&
+                        profile.id == query.profileId &&
+                        profile.traktUser == query.traktUser &&
+                        profile.kids == query.kids
+                    ) {
+                        traktListRows.value = result.rows
+                    } else {
+                        Log.d(TAG, "Ignoring stale trakt lists for ${query.filter}")
                     }
                 }
         }
@@ -493,6 +536,61 @@ class HomeViewModel @Inject constructor(
             }
         }
 
+        when (query.filter) {
+            HomeFilter.MOVIES -> load(MediaType.MOVIE).map { MediaType.MOVIE to it }
+            HomeFilter.TV -> load(MediaType.TV).map { MediaType.TV to it }
+            HomeFilter.ALL -> {
+                val movies = async { load(MediaType.MOVIE).map { MediaType.MOVIE to it } }
+                val shows = async { load(MediaType.TV).map { MediaType.TV to it } }
+                val movieEntries = movies.await()
+                val showEntries = shows.await()
+                buildList {
+                    for (index in 0 until maxOf(movieEntries.size, showEntries.size)) {
+                        movieEntries.getOrNull(index)?.let { add(it) }
+                        showEntries.getOrNull(index)?.let { add(it) }
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun buildTraktListRows(query: TraktListQuery): List<CatalogRow> {
+        if (query.kids || query.traktUser == null) return emptyList()
+        val lists = withTimeoutOrNull(5_000) {
+            runCatching { trakt.userLists(query.profileId) }
+                .onFailure { Log.w(TAG, "Trakt user lists failed: ${it.logSummary()}") }
+                .getOrDefault(emptyList())
+        }.orEmpty()
+        if (lists.isEmpty()) return emptyList()
+        return lists.mapNotNull { list ->
+            withTimeoutOrNull(10_000) {
+                val entries = traktListEntries(query, list.slug).take(query.maxItems)
+                if (entries.isEmpty()) return@withTimeoutOrNull null
+                val items = entries.mapConcurrent(concurrency = 4) { (type, id) ->
+                    withTimeoutOrNull(5_000) {
+                        runCatching { catalogRepository.getItem(type, id) }.getOrNull()
+                    }
+                }.filterNotNull()
+                if (items.isEmpty()) return@withTimeoutOrNull null
+                CatalogRow(
+                    id = "trakt_list_${list.slug}",
+                    title = list.name,
+                    items = items,
+                )
+            }
+        }
+    }
+
+    private suspend fun traktListEntries(query: TraktListQuery, slug: String): List<Pair<MediaType, String>> = coroutineScope {
+        suspend fun load(type: MediaType): List<String> {
+            val result = withTimeoutOrNull(5_000) {
+                runCatching { trakt.listItems(query.profileId, slug, type, query.maxItems) }
+            }
+            return result?.getOrElse { error ->
+                Log.w(TAG, "Trakt list $slug for $type failed: ${error.logSummary()}")
+                emptyList()
+            } ?: emptyList()
+        }
         when (query.filter) {
             HomeFilter.MOVIES -> load(MediaType.MOVIE).map { MediaType.MOVIE to it }
             HomeFilter.TV -> load(MediaType.TV).map { MediaType.TV to it }

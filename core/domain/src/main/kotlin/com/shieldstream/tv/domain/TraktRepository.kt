@@ -18,6 +18,12 @@ data class TraktDeviceCode(
     val intervalSeconds: Int,
 )
 
+data class TraktUserList(
+    val name: String,
+    val slug: String,
+    val itemCount: Int,
+)
+
 sealed interface TraktAuthPoll {
     data object Pending : TraktAuthPoll
     data object SlowDown : TraktAuthPoll
@@ -47,6 +53,12 @@ interface TraktRepository {
 
     /** Hasta [limit] recomendaciones (Trakt admite como máximo 100 por petición). */
     suspend fun recommendations(profileId: String, type: MediaType, limit: Int = 40): List<String>
+
+    /** Listas personales del usuario en Trakt. */
+    suspend fun userLists(profileId: String): List<TraktUserList>
+
+    /** TMDB ids de una lista personal de Trakt. */
+    suspend fun listItems(profileId: String, listSlug: String, type: MediaType, limit: Int = 40): List<String>
 
     suspend fun getRating(target: TraktRatingTarget): Int?
 

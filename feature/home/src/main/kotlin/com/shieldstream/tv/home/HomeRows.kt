@@ -397,7 +397,7 @@ private fun CatalogRowView(
                                         modifier = itemModifier,
                                     )
                                 } else {
-                                    // Bambi: póster con la etiqueta (A continuación / Nuevo episodio) y el capítulo abajo.
+                                    // Tambor: póster con la etiqueta (A continuación / Nuevo episodio) y el capítulo abajo.
                                     LabeledPosterCard(
                                         item = item,
                                         badge = badgeText,
