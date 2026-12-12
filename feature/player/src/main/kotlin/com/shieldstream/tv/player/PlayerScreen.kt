@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.border
 import androidx.compose.ui.text.style.TextOverflow
+import com.shieldstream.tv.media.PlaybackTrace
 import com.shieldstream.tv.model.PlaybackVideoInfo
 import android.app.Activity
 import android.content.Context
@@ -408,6 +409,10 @@ fun PlayerScreen(
                     keepScreenOn = true
                     isFocusable = false
                 }
+            }
+            DisposableEffect(playerView) {
+                PlaybackTrace.event("surface", "PlayerView adjunta")
+                onDispose { PlaybackTrace.event("surface", "PlayerView se quita") }
             }
             DisposableEffect(playerView, exoPlayer) {
                 val matcher = ContentFrameRateMatcher(

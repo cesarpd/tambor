@@ -24,7 +24,7 @@ object AppModule {
         AppVersion(
             name = BuildConfig.VERSION_NAME,
             isDebug = BuildConfig.DEBUG || BuildConfig.APPLICATION_ID.endsWith(".debug"),
-            updateRepo = "grodri99/bambi",
+            updateRepo = "", // fork local: desactiva auto-update del repo original
         )
 
     @Provides

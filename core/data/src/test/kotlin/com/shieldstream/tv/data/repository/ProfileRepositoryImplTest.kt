@@ -92,7 +92,7 @@ class ProfileRepositoryImplTest {
         val reloaded = ProfileRepositoryImpl(context, cleanup, texts)
 
         assertEquals(ProfileTheme.VIOLET, reloaded.active.value.theme)
-        assertEquals(ProfileTheme.BAMBI, Profile(id = "default", name = "Default", avatar = 0).theme)
+        assertEquals(ProfileTheme.OCEAN, Profile(id = "default", name = "Default", avatar = 0).theme)
     }
 
     @Test

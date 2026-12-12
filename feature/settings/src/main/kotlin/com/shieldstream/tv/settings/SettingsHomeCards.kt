@@ -183,7 +183,7 @@ internal fun SoftBackdropsCard(viewModel: SettingsViewModel = hiltViewModel()) {
     )
 }
 
-/** Intro de Bambi: siempre al abrir, o solo cuando hace falta (arranque o Inicio por recargar). */
+/** Intro de Tambor: siempre al abrir, o solo cuando hace falta (arranque o Inicio por recargar). */
 @Composable
 internal fun IntroAlwaysCard(viewModel: SettingsViewModel = hiltViewModel()) {
     val enabled by viewModel.introAlways.collectAsStateWithLifecycle()
@@ -365,7 +365,7 @@ internal fun AboutCard() {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (testing) localizedStringResource(StringsR.string.settings_bambi_testing) else "Bambi",
+                    if (testing) localizedStringResource(StringsR.string.settings_bambi_testing) else "Tambor",
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = Color.White,
                 )

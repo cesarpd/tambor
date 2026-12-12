@@ -15,7 +15,7 @@ data class Profile(
     val experimentalSubtitleSync: Boolean = true,
     val matchContentFrameRate: Boolean = true,
     /** Acento de la app para este perfil (progreso, focos, indicadores). */
-    val theme: ProfileTheme = ProfileTheme.BAMBI,
+    val theme: ProfileTheme = ProfileTheme.OCEAN,
     /** Icono de perfil (URL de imagen). Sin él, la inicial sobre el color de [avatar]. */
     val avatarImage: String? = null,
 ) {
@@ -62,8 +62,9 @@ object ProfileManagement {
 
 object ProfileAvatars {
     val colors: List<Pair<Long, Long>> = listOf(
-        0xFFE50914 to 0xFF8C0610, // rojo
+        // Azul primero: es el color del usuario principal y el de la marca.
         0xFF2F80ED to 0xFF1B4C95, // azul
+        0xFFE50914 to 0xFF8C0610, // rojo
         0xFF27AE60 to 0xFF14683A, // verde
         0xFFF2C94C to 0xFFC08A12, // amarillo
         0xFF9B51E0 to 0xFF5B2A8C, // morado

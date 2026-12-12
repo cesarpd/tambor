@@ -49,6 +49,7 @@ import com.shieldstream.tv.ui.R
 import com.shieldstream.tv.ui.component.AppIcons
 import com.shieldstream.tv.ui.component.ProfileAvatar
 import com.shieldstream.tv.ui.component.TvButton
+import com.shieldstream.tv.ui.component.TamborWordmark
 import com.shieldstream.tv.ui.component.onBackKey
 import com.shieldstream.tv.ui.component.tvClickable
 import kotlinx.coroutines.delay
@@ -106,9 +107,9 @@ fun ProfilePickerScreen(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.align(Alignment.TopStart).padding(start = 48.dp, top = 32.dp),
         ) {
-            Image(painterResource(R.drawable.bambi_logo), contentDescription = "Bambi", modifier = Modifier.size(40.dp))
+            Image(painterResource(R.drawable.tambor_logo), contentDescription = "Tambor", modifier = Modifier.size(40.dp))
             Spacer(Modifier.width(12.dp))
-            Image(painterResource(R.drawable.bambi_wordmark), contentDescription = null, modifier = Modifier.height(22.dp))
+            TamborWordmark()
         }
 
         Column(

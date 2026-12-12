@@ -9,8 +9,8 @@ import androidx.compose.ui.unit.dp
 import com.shieldstream.tv.model.ProfileTheme
 
 /**
- * Colores compartidos con el estilo de Bambi: fondo casi negro, el foco invierte a blanco y el rojo de
- * Bambi marca progreso, selección, novedades y los indicadores activos.
+ * Colores compartidos con el estilo de Tambor: fondo casi negro, el foco invierte a blanco y el azul de
+ * Tambor marca progreso, selección, novedades y los indicadores activos.
  */
 object AppColors {
     /** Full-screen canvas. */
@@ -31,12 +31,12 @@ object AppColors {
     /** Image and skeleton placeholders. */
     val Placeholder = Color(0xFF232327)
 
-    /** Acento del perfil activo: progreso, selección e indicadores activos. */
-    var Accent by mutableStateOf(Color(0xFFE50914))
+    /** Acento del perfil activo: progreso, selección e indicadores activos. Arranca en el azul por defecto (OCEAN). */
+    var Accent by mutableStateOf(Color(0xFF2F80ED))
         private set
 
     /** Variante oscura del acento (degradados y estados secundarios). */
-    var AccentDark by mutableStateOf(Color(0xFF8C0610))
+    var AccentDark by mutableStateOf(Color(0xFF1B4C95))
         private set
 
     /** Content drawn on [Accent]. */
@@ -47,7 +47,7 @@ object AppColors {
      * The single accent: "new" dots and counts, progress bars, the active rail marker and small
      * section labels. Keep it to small details; large accent areas compete with the artwork.
      */
-    var Highlight by mutableStateOf(Color(0xFFE50914))
+    var Highlight by mutableStateOf(Color(0xFF2F80ED))
         private set
 
     /** Restricted age ratings only. */

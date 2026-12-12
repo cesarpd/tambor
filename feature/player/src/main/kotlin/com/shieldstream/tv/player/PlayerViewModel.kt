@@ -33,6 +33,7 @@ import com.shieldstream.tv.media.AudioOutputSwitch
 import com.shieldstream.tv.media.EncodedAudio
 import com.shieldstream.tv.media.Media3Factory
 import com.shieldstream.tv.media.PlaybackPolicyProvider
+import com.shieldstream.tv.media.PlaybackTrace
 import com.shieldstream.tv.media.VideoFormatInspector
 import androidx.media3.common.PlaybackException
 import com.shieldstream.tv.model.ExternalSubtitle
@@ -546,7 +547,7 @@ class PlayerViewModel @Inject constructor(
                 saveProgress()
                 resumePositionMs = player.currentPosition
             }
-            player.release()
+            releasePlayer(player, "switch")
             if (_player.value === player) _player.value = null
             resolvedUrl = null
             playFrom(action.index)
@@ -629,7 +630,7 @@ class PlayerViewModel @Inject constructor(
         _player.value?.let { p ->
             resumePositionMs = p.currentPosition
             trackSelectionToRestore = p.trackSelectionParameters
-            p.release()
+            releasePlayer(p, "stop")
         }
         _player.value = null
         _videoInfo.value = null
@@ -675,12 +676,16 @@ class PlayerViewModel @Inject constructor(
         audioOutput = AudioOutputSwitch(forcePcmAudio)
         val player = media3Factory.createPlayer(policy, audioOutput)
         trace("player_created")
+        PlaybackTrace.event(
+            "player",
+            "created gen=$generation buffer=${policy.minBufferSeconds}-${policy.maxBufferSeconds}s",
+        )
         if (matchContentFrameRate) {
             // PlayerScreen coordinates non-seamless Activity and surface display-mode changes.
             player.setVideoChangeFrameRateStrategy(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF)
         }
         if (!playbackVisible || generation != playerGeneration) {
-            player.release()
+            releasePlayer(player, "stale")
             return
         }
         _videoInfo.value = null
@@ -844,6 +849,19 @@ class PlayerViewModel @Inject constructor(
         Log.i(STARTUP_TRACE_TAG, "stage=$stage totalMs=$totalMs" + if (details.isEmpty()) "" else " $details")
     }
 
+    /**
+     * Registrar antes y después del release permite cruzar estos eventos con el abort nativo:
+     * el crash de EGL ocurría pocos milisegundos después de liberar el player.
+     */
+    private fun releasePlayer(player: ExoPlayer, reason: String) {
+        PlaybackTrace.event(
+            "player",
+            "release reason=$reason gen=$playerGeneration state=${player.playbackState} positionMs=${player.currentPosition}",
+        )
+        player.release()
+        PlaybackTrace.event("player", "release done reason=$reason")
+    }
+
     override fun onCleared() {
         playbackVisible = false
         sleepTimerControl.cancel()
@@ -852,7 +870,7 @@ class PlayerViewModel @Inject constructor(
         earlyPreparationPending = null
         saveProgress()
         scrobble(ScrobbleAction.STOP)
-        _player.value?.release()
+        _player.value?.let { releasePlayer(it, "cleared") }
         _player.value = null
         _videoInfo.value = null
         super.onCleared()

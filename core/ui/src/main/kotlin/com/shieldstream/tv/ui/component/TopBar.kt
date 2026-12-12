@@ -40,7 +40,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 enum class TopTab {
     SEARCH,
@@ -87,18 +86,15 @@ fun TopBar(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.align(Alignment.CenterStart).padding(start = 32.dp),
         ) {
-            // Marca de Bambi: gatito + "BAMBI" (no enfocable). Las esquinas redondeadas ya vienen en el PNG.
+            // Marca de Tambor: gatito + "Tambor" dibujado como texto (sin depender de un PNG con el nombre viejo).
+            // Las esquinas redondeadas del gatito ya vienen en el PNG.
             Image(
-                painter = painterResource(R.drawable.bambi_logo),
-                contentDescription = "Bambi",
+                painter = painterResource(R.drawable.tambor_logo),
+                contentDescription = "Tambor",
                 modifier = Modifier.size(40.dp),
             )
             Spacer(Modifier.width(12.dp))
-            Image(
-                painter = painterResource(R.drawable.bambi_wordmark),
-                contentDescription = null,
-                modifier = Modifier.height(22.dp),
-            )
+            TamborWordmark()
         }
         Row(
             modifier = Modifier.align(Alignment.Center),
@@ -179,7 +175,7 @@ private fun TopBarItem(
     } else {
         animateFloatAsState(if (focused) 1.06f else 1f, label = "topBarScale").value
     }
-    // Como en Bambi: pastilla blanca al enfocar y gris translúcida en la pestaña activa.
+    // Como en Tambor: pastilla blanca al enfocar y gris translúcida en la pestaña activa.
     val background = when {
         focused -> Color.White
         selected -> Color.White.copy(alpha = 0.18f)

@@ -171,7 +171,7 @@ class SharedComponentsLocaleTest {
 
     @Test
     fun `catalog poster keeps its title for accessibility through focus changes`() {
-        // Estilo Bambi: el póster va sin texto debajo; el título queda como descripción de la imagen.
+        // Estilo Tambor: el póster va sin texto debajo; el título queda como descripción de la imagen.
         val requester = FocusRequester()
         val item = testItem.copy(posterUrl = "https://invalid.local/poster.jpg", year = 2026)
         composeRule.setContent {

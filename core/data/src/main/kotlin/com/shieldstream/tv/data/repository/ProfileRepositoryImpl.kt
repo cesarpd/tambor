@@ -95,8 +95,16 @@ class ProfileRepositoryImpl @Inject constructor(
             runCatching { json.decodeFromString<List<StoredProfile>>(raw) }.getOrNull()
         }?.map { it.toProfile(spanishFirst, spanishOnly, hiddenCategories) }.orEmpty()
         if (stored.isNotEmpty()) {
-            prefs.edit().putString(KEY_LIST, json.encodeToString(stored.map { StoredProfile.from(it) })).apply()
-            return stored
+            // Los perfiles creados antes del cambio de marca guardaron el tema rojo histórico (BAMBI). Una sola vez
+            // se pasan al azul por defecto; después, si alguien elige otro tema, la elección se respeta.
+            val themed = if (prefs.getBoolean(KEY_THEME_BLUE_ONCE, false)) stored else stored.map {
+                if (it.theme == ProfileTheme.BAMBI) it.copy(theme = ProfileTheme.OCEAN) else it
+            }
+            prefs.edit()
+                .putString(KEY_LIST, json.encodeToString(themed.map { StoredProfile.from(it) }))
+                .putBoolean(KEY_THEME_BLUE_ONCE, true)
+                .apply()
+            return themed
         }
         val first = listOf(Profile(
             Profile.DEFAULT_ID, texts.get(StringsR.string.data_main), avatar = 0,
@@ -150,7 +158,7 @@ class ProfileRepositoryImpl @Inject constructor(
             ).normalized(),
             experimentalSubtitleSync = experimentalSubtitleSync ?: true,
             matchContentFrameRate = matchContentFrameRate ?: true,
-            theme = theme ?: ProfileTheme.BAMBI,
+            theme = theme ?: ProfileTheme.OCEAN,
             avatarImage = avatarImage,
         )
 
@@ -185,6 +193,7 @@ class ProfileRepositoryImpl @Inject constructor(
     private companion object {
         const val KEY_LIST = "list"
         const val KEY_ACTIVE = "active"
+        const val KEY_THEME_BLUE_ONCE = "theme_blue_once"
         const val MAX_NAME = 20
     }
 }

@@ -52,7 +52,7 @@ class UpdateRepositoryImpl @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
 
-    private val _state = MutableStateFlow<UpdateState>(if (version.isDebug) UpdateState.Unsupported else UpdateState.Idle)
+    private val _state = MutableStateFlow<UpdateState>(if (version.isDebug || version.updateRepo.isBlank()) UpdateState.Unsupported else UpdateState.Idle)
     override val state: StateFlow<UpdateState> = _state.asStateFlow()
 
     private val _promptDismissed = MutableStateFlow(false)
@@ -80,7 +80,7 @@ class UpdateRepositoryImpl @Inject constructor(
     }
 
     override fun check(manual: Boolean) {
-        if (version.isDebug) return
+        if (version.isDebug || version.updateRepo.isBlank()) return
         if (job?.isActive == true) return
         val now = System.currentTimeMillis()
         if (!manual && now - prefs.getLong(KEY_LAST_CHECK, 0) < AUTO_CHECK_INTERVAL_MS) return
@@ -144,7 +144,7 @@ class UpdateRepositoryImpl @Inject constructor(
         val request = Request.Builder()
             .url("https://api.github.com/repos/${version.updateRepo}/releases/latest")
             .header("Accept", "application/vnd.github+json")
-            .header("User-Agent", "Bambi/${version.name}")
+            .header("User-Agent", "Tambor/${version.name}")
             .build()
         val body = client.newCall(request).execute().use { response ->
             if (response.code == 404) return null
@@ -169,9 +169,9 @@ class UpdateRepositoryImpl @Inject constructor(
     private fun download(update: AppUpdate): File {
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() } // APK de actualizaciones anteriores
-        val file = File(dir, "Bambi-${update.version}.apk")
+        val file = File(dir, "Tambor-${update.version}.apk")
         _state.value = UpdateState.Downloading(update, 0f)
-        val request = Request.Builder().url(update.apkUrl).header("User-Agent", "Bambi/${version.name}").build()
+        val request = Request.Builder().url(update.apkUrl).header("User-Agent", "Tambor/${version.name}").build()
         client.newCall(request).execute().use { response ->
             check(response.isSuccessful) { "Descarga HTTP ${response.code}" }
             val body = checkNotNull(response.body)
@@ -258,7 +258,7 @@ class UpdateRepositoryImpl @Inject constructor(
         private const val TAG = "Update"
         private const val KEY_LAST_CHECK = "last_check"
         private const val AUTO_CHECK_INTERVAL_MS = 6 * 3_600_000L
-        const val APK_NAME = "Bambi.apk"
+        const val APK_NAME = "Tambor.apk"
 
         /** "1.0.10" > "1.0.9"; ignora sufijos ("-pruebas"). */
         fun isNewer(candidate: String, current: String): Boolean {

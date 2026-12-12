@@ -134,7 +134,7 @@ fun ActionMenuDialog(
 }
 
 /**
- * Tarjeta de acción estilo Bambi: ancha para que el texto quepa entero en dos líneas ("Marcar como visto",
+ * Tarjeta de acción estilo Tambor: ancha para que el texto quepa entero en dos líneas ("Marcar como visto",
  * "Reproducir episodio"), y al enfocarla pasa a blanco con el contenido en negro y crece un poco.
  */
 @Composable

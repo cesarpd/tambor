@@ -162,6 +162,47 @@ private class DolbyVisionAwareVideoRenderer(
     eventListener,
     MAX_DROPPED_FRAMES_TO_NOTIFY,
 ) {
+    /**
+     * En Android 9 el placeholder surface de media3 (creado cuando el códec se configura sin
+     * superficie real) libera el display EGL por defecto en `EGLSurfaceTexture.release()`, el mismo
+     * que usa libhwui. El siguiente frame de la UI aborta con `EGL_NOT_INITIALIZED`.
+     *
+     * Al devolver false, el renderer no inicializa el códec hasta que PlayerView entrega su
+     * superficie real, así que el placeholder nunca se crea.
+     */
+    override fun shouldUsePlaceholderSurface(codecInfo: MediaCodecInfo): Boolean {
+        val media3WouldUse = super.shouldUsePlaceholderSurface(codecInfo)
+        // Se consulta en cada vuelta del render loop mientras no hay códec: se registra solo el cambio.
+        val note = "${codecInfo.name} media3=$media3WouldUse"
+        if (note != lastPlaceholderDecision) {
+            lastPlaceholderDecision = note
+            PlaybackTrace.event("renderer", "shouldUsePlaceholderSurface $note -> false")
+        }
+        return false
+    }
+
+    private var lastPlaceholderDecision: String? = null
+
+    override fun onStarted() {
+        PlaybackTrace.event("renderer", "onStarted")
+        super.onStarted()
+    }
+
+    override fun onStopped() {
+        PlaybackTrace.event("renderer", "onStopped")
+        super.onStopped()
+    }
+
+    override fun onReset() {
+        PlaybackTrace.event("renderer", "onReset")
+        super.onReset()
+    }
+
+    override fun onRelease() {
+        PlaybackTrace.event("renderer", "onRelease")
+        super.onRelease()
+    }
+
     override fun getDecoderInfos(
         mediaCodecSelector: MediaCodecSelector,
         format: Format,

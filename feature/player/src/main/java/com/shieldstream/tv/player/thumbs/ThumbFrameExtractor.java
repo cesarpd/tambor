@@ -86,6 +86,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.exoplayer.source.MediaSource;
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer;
 import androidx.media3.exoplayer.video.VideoRendererEventListener;
+import com.shieldstream.tv.media.PlaybackTrace;
 import com.shieldstream.tv.media.mkv.LenientExtractorsFactory;
 import com.google.common.collect.ImmutableList;
 import com.google.common.util.concurrent.FutureCallback;
@@ -408,8 +409,12 @@ public final class ThumbFrameExtractor {
    * longer required. The frame extractor must not be used after calling this method.
    */
   public void release() {
+    // El pipeline de efectos libera su contexto EGL al soltar el player; queda registrado para
+    // poder cruzarlo con el abort nativo de EGL_NOT_INITIALIZED.
+    PlaybackTrace.INSTANCE.event("thumbs", "release extractor");
     if (player.getApplicationLooper() == Looper.myLooper()) {
       player.release();
+      PlaybackTrace.INSTANCE.event("thumbs", "extractor liberado");
       return;
     }
     ConditionVariable waitForRelease = new ConditionVariable();
@@ -417,6 +422,7 @@ public final class ThumbFrameExtractor {
     playerApplicationThreadHandler.post(
         () -> {
           player.release();
+          PlaybackTrace.INSTANCE.event("thumbs", "extractor liberado");
           waitForRelease.open();
         });
     waitForRelease.blockUninterruptible();

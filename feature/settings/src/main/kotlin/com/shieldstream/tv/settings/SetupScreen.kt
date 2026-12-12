@@ -81,6 +81,7 @@ import com.shieldstream.tv.domain.ApiService
 import com.shieldstream.tv.domain.DebridService
 import com.shieldstream.tv.ui.R
 import com.shieldstream.tv.ui.component.TvButton
+import com.shieldstream.tv.ui.component.TamborWordmark
 import com.shieldstream.tv.ui.component.onBackKey
 import com.shieldstream.tv.ui.component.tvClickable
 import com.shieldstream.tv.ui.theme.DisplayFont
@@ -90,7 +91,7 @@ private val Panel = Color(0xFF1A1C27)
 private val Muted = Color.White.copy(alpha = 0.62f)
 private val Green = Color(0xFF46D369)
 private val Red = Color(0xFFFF5A5F)
-private val Accent = Color(0xFFE50914)
+private val Accent = Color(0xFF2F80ED)
 
 @Composable
 fun SetupScreen(
@@ -220,9 +221,9 @@ private fun debridSteps(debrid: DebridService): List<String> = when (debrid) {
 @Composable
 private fun SetupHeader(step: SetupStep) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Image(painterResource(R.drawable.bambi_logo), contentDescription = null, modifier = Modifier.size(36.dp))
+        Image(painterResource(R.drawable.tambor_logo), contentDescription = null, modifier = Modifier.size(36.dp))
         Spacer(Modifier.width(10.dp))
-        Image(painterResource(R.drawable.bambi_wordmark), contentDescription = "Bambi", modifier = Modifier.height(20.dp))
+        TamborWordmark(height = 24.dp)
         Spacer(Modifier.weight(1f))
         step.number?.let { n ->
             Text(localizedStringResource(SR.setup_step_counter, n), fontFamily = DisplayFont, fontSize = 22.sp, color = Muted)
@@ -256,7 +257,7 @@ private fun ColumnScope.WelcomeStep(onStart: () -> Unit, onLater: () -> Unit, on
         verticalArrangement = Arrangement.Center,
         modifier = Modifier.fillMaxWidth().weight(1f),
     ) {
-        Image(painterResource(R.drawable.bambi_logo), contentDescription = null, modifier = Modifier.size(120.dp))
+        Image(painterResource(R.drawable.tambor_logo), contentDescription = null, modifier = Modifier.size(120.dp))
         Spacer(Modifier.height(16.dp))
         Text(localizedStringResource(SR.setup_welcome_title), fontFamily = DisplayFont, fontSize = 44.sp, color = Color.White)
         Text(

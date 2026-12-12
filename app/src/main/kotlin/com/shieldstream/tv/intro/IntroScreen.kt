@@ -68,6 +68,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.PI
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.floor
@@ -77,14 +78,14 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-private val BambiRed = Color(0xFFE50914)
+private val BrandBlue = Color(0xFF2F80ED)
 private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 private val Accelerate = CubicBezierEasing(0.55f, 0f, 1f, 0.45f)
 
-// Fondo del logo: rojo intenso en el centro que se oscurece hacia los bordes.
-private val RedCore = Color(0xFFDD0302)
-private val RedMid = Color(0xFFB30201)
-private val RedEdge = Color(0xFF7A0100)
+// Fondo del logo: azul intenso en el centro que se oscurece hacia los bordes.
+private val BlueCore = Color(0xFF2F80ED)
+private val BlueMid = Color(0xFF1B4C95)
+private val BlueEdge = Color(0xFF0A2A55)
 
 // Todas las posiciones están en unidades del logo original (1254 × 1254): cada pieza se dibuja donde estaba.
 private val BodyBox = Rect(310f, 238f, 978f, 764f)
@@ -102,13 +103,29 @@ private val FurInk = Color(0xFF111111)
 private val StripBase = Color(0xFF151518)
 private val StripHole = Color(0xFFD9DDE2)
 private val Ground = Offset(640f, 765f)
-private val LetterBoxes = listOf(
-    Rect(320f, 838f, 428f, 1099f),
-    Rect(452f, 840f, 572f, 1090f),
-    Rect(599f, 840f, 738f, 1089f),
-    Rect(770f, 840f, 874f, 1095f),
-    Rect(902f, 840f, 944f, 1101f),
-)
+// La palabra de la marca: se dibuja con la fuente del rótulo y no con PNG, para que el nombre se cambie en un solo
+// sitio. Estas medidas son las del arte viejo (misma línea base, mismo ancho), así el encuadre no se mueve.
+private const val WORD = "TAMBOR"
+private const val WORD_HEIGHT = 252f
+private const val WORD_MAX_WIDTH = 624f
+private const val WORD_GAP = 22f
+private const val WORD_CENTER_X = 632f
+private const val WORD_BOTTOM = 1100f
+
+/** Coloca cada letra ya recortada: alto común, separación fija y el conjunto centrado en el encuadre. */
+private fun letterBoxesOf(letters: List<ImageBitmap>): List<Rect> {
+    if (letters.isEmpty()) return emptyList()
+    val widths = letters.map { WORD_HEIGHT * it.width / it.height.toFloat() }
+    val natural = widths.sum() + WORD_GAP * (letters.size - 1)
+    val k = min(1f, WORD_MAX_WIDTH / natural)
+    var x = WORD_CENTER_X - natural * k / 2f
+    return letters.indices.map { i ->
+        val w = widths[i] * k
+        val box = Rect(x, WORD_BOTTOM - WORD_HEIGHT * k, x + w, WORD_BOTTOM)
+        x += w + WORD_GAP * k
+        box
+    }
+}
 private val PopBoxes = listOf(
     Rect(242f, 620f, 324f, 707f),
     Rect(273f, 734f, 353f, 812f),
@@ -124,19 +141,19 @@ private val CompositionCenter = Offset(628f, 670f)
 private const val COMPOSITION_HEIGHT = 865f
 
 /**
- * Entrada de Bambi al abrir la app (solo en frío). Mientras se ve, [onStartPreload] prepara el Inicio y sus carátulas.
+ * Entrada de Tambor al abrir la app (solo en frío). Mientras se ve, [onStartPreload] prepara el Inicio y sus carátulas.
  *
- * 1. Sobre el rojo del logo crece una sombra en el suelo y el gatito cae de espaldas desde arriba: se aplasta,
+ * 1. Sobre el azul del logo crece una sombra en el suelo y el gatito cae de espaldas desde arriba: se aplasta,
  *    rebota y da un latigazo con la cola.
  * 2. Del golpe saltan las palomitas, el gato se balancea jugando con la bobina y lanza la cinta, que se desenrolla
  *    ondeando hacia la derecha.
- * 3. Caen las letras de BAMBI una a una. Mientras se espera (como mínimo [minMs], como máximo [maxMs]) el gato
+ * 3. Caen las letras de TAMBOR una a una. Mientras se espera (como mínimo [minMs], como máximo [maxMs]) el gato
  *    mueve la cola, parpadea, la cinta ondea y, si tarda, aparece una línea fina abajo.
  * 4. Salida: la pantalla se convierte en un fotograma de una tira de película (se aleja y aparecen las perforaciones),
  *    la película avanza y el fotograma siguiente es la app, que ya estaba debajo; al encajar vuelve a ocupar toda la
  *    pantalla. [onReveal] le pasa al anfitrión el avance (0–1) para que coloque su pantalla con [IntroReveal].
  *
- * [holdStart]: mientras sea true la animación espera quieta en el rojo (el anfitrión aún está montando lo de debajo),
+ * [holdStart]: mientras sea true la animación espera quieta en el azul (el anfitrión aún está montando lo de debajo),
  * para que ese trabajo no le robe fotogramas al gato.
  *
  * OK o Atrás la saltan.
@@ -203,7 +220,7 @@ fun IntroScreen(
                             onAnimationStart()
                         }
                     } else {
-                        if (raw > 60L) android.util.Log.i("BambiStartup", "intro: fotograma lento de $raw ms en t=${clock.toInt()}")
+                        if (raw > 60L) android.util.Log.i("TamborStartup", "intro: fotograma lento de $raw ms en t=${clock.toInt()}")
                         clock += dt * speed
                     }
                 }
@@ -258,7 +275,7 @@ fun IntroScreen(
 private fun warmUp() {
     runCatching {
         val dot = ImageBitmap(1, 1)
-        val fake = IntroImages(dot, dot, List(5) { dot }, List(6) { dot })
+        val fake = IntroImages(dot, dot, List(WORD.length) { dot }, List(6) { dot })
         val target = ImageBitmap(96, 54)
         val ribbon = FilmRibbon()
         val strip = Path()
@@ -306,6 +323,9 @@ private class IntroImages(
     val letters: List<ImageBitmap>,
     val pops: List<ImageBitmap>,
 ) {
+    /** Caja de cada letra ya colocada en la composición (se calcula una vez, no en cada fotograma). */
+    val letterBoxes: List<Rect> = letterBoxesOf(letters)
+
     companion object {
         fun load(context: Context): IntroImages {
             // En Android 8+ directamente como bitmap "hardware": la subida a la GPU ocurre aquí, antes de que arranque
@@ -319,14 +339,63 @@ private class IntroImages(
             return IntroImages(
                 body = img(R.drawable.intro_body),
                 tail = img(R.drawable.intro_tail),
-                letters = listOf(
-                    R.drawable.intro_b1, R.drawable.intro_a, R.drawable.intro_m, R.drawable.intro_b2, R.drawable.intro_i,
-                ).map(::img),
+                letters = wordLetters(context),
                 pops = listOf(
                     R.drawable.intro_pop1, R.drawable.intro_pop2, R.drawable.intro_pop3,
                     R.drawable.intro_pop4, R.drawable.intro_pop5, R.drawable.intro_pop6,
                 ).map(::img),
             )
+        }
+
+        /**
+         * Dibuja la palabra con la tipografía del rótulo (Bebas Neue) y la recorta al píxel visible, para que las
+         * letras queden alineadas por su tinta y no por la caja de la fuente.
+         */
+        private fun wordLetters(context: Context): List<ImageBitmap> {
+            val typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.bebas_neue)
+                ?: android.graphics.Typeface.DEFAULT_BOLD
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.WHITE
+                this.typeface = typeface
+                textSize = 280f
+            }
+            return WORD.map { ch ->
+                val text = ch.toString()
+                val width = ceil(paint.measureText(text)).toInt().coerceAtLeast(1)
+                val ascent = paint.fontMetrics.ascent
+                val descent = paint.fontMetrics.descent
+                val height = (ceil(descent) - floor(ascent)).toInt().coerceAtLeast(1)
+                val bitmap = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
+                android.graphics.Canvas(bitmap).drawText(text, 0f, -ascent, paint)
+                cropToInk(bitmap).asImageBitmap().also { it.prepareToDraw() }
+            }
+        }
+
+        /** Deja sólo los píxeles con tinta: así cada letra tiene su alto real y no el hueco de la fuente. */
+        private fun cropToInk(bitmap: android.graphics.Bitmap): android.graphics.Bitmap {
+            val w = bitmap.width
+            val h = bitmap.height
+            val pixels = IntArray(w * h)
+            bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
+            var left = w
+            var top = h
+            var right = -1
+            var bottom = -1
+            for (y in 0 until h) {
+                val row = y * w
+                for (x in 0 until w) {
+                    if (pixels[row + x] ushr 24 > 8) {
+                        if (x < left) left = x
+                        if (x > right) right = x
+                        if (y < top) top = y
+                        if (y > bottom) bottom = y
+                    }
+                }
+            }
+            if (right < left || bottom < top) return bitmap
+            val cropped = android.graphics.Bitmap.createBitmap(bitmap, left, top, right - left + 1, bottom - top + 1)
+            bitmap.recycle()
+            return cropped
         }
     }
 }
@@ -402,7 +471,7 @@ private fun DrawScope.drawScene(
     ribbon: FilmRibbon,
     fadeFromBlack: Boolean,
 ) {
-    // Fondo: el rojo del logo. En frío ya está puesto desde que se abre la app (fondo de la ventana), así que sale
+    // Fondo: el azul de la marca. En frío ya está puesto desde que se abre la app (fondo de la ventana), así que sale
     // de golpe y solo se suma la viñeta; si no, aparece desde negro.
     drawRect(Color.Black)
     val bgAlpha = if (fadeFromBlack) easeOutCubic(segment(t, 0f, 520f)) else 1f
@@ -410,9 +479,9 @@ private fun DrawScope.drawScene(
     if (bgAlpha > 0f) {
         drawRect(
             Brush.radialGradient(
-                0f to RedCore,
-                0.5f to RedMid,
-                1f to RedEdge,
+                0f to BlueCore,
+                0.5f to BlueMid,
+                1f to BlueEdge,
                 center = Offset(size.width / 2f, size.height * 0.46f),
                 radius = size.maxDimension * 0.62f,
             ),
@@ -615,9 +684,9 @@ private fun DrawScope.drawPopcorn(t: Float, land: Float, images: IntroImages) {
     }
 }
 
-/** BAMBI: las letras caen una a una y rebotan. */
+/** La palabra de la marca: las letras caen una a una y rebotan. */
 private fun DrawScope.drawLetters(t: Float, images: IntroImages) {
-    LetterBoxes.forEachIndexed { i, box ->
+    images.letterBoxes.forEachIndexed { i, box ->
         val start = CatPose.LAND + 770f + i * 85f
         val p = segment(t, start, start + 680f)
         if (p <= 0f) return@forEachIndexed
@@ -889,7 +958,7 @@ fun ProfileLoadingScreen(
                 val stroke = 4.dp.toPx()
                 drawCircle(Color.White.copy(alpha = 0.08f), style = Stroke(stroke))
                 drawArc(
-                    color = BambiRed,
+                    color = BrandBlue,
                     startAngle = angle - 90f,
                     sweepAngle = sweep,
                     useCenter = false,

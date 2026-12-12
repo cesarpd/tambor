@@ -52,7 +52,7 @@ import com.shieldstream.tv.strings.localizedStringResource
 val PosterWidth: Dp = 124.dp
 private val CardShape = RoundedCornerShape(6.dp)
 
-/** Escala al enfocar como en Bambi (animada, salvo con la interfaz ligera). */
+/** Escala al enfocar como en Tambor (animada, salvo con la interfaz ligera). */
 @Composable
 private fun focusScale(focused: Boolean, target: Float): Float =
     if (LocalLightweightUi.current) {
@@ -64,7 +64,7 @@ private fun focusScale(focused: Boolean, target: Float): Float =
 /**
  * Póster 2:3 con foco estilo Netflix TV: escala + borde blanco. Sin ripple.
  * [onFocused] se usa para actualizar el fondo/hero de la pantalla. [newEpisodeCount] > 0 pinta la etiqueta de
- * capítulos nuevos. [caption] se mantiene por compatibilidad (Bambi no pone texto bajo los pósteres).
+ * capítulos nuevos. [caption] se mantiene por compatibilidad (Tambor no pone texto bajo los pósteres).
  */
 @Composable
 fun PosterCard(
@@ -86,7 +86,7 @@ fun PosterCard(
             .zIndex(if (focused) 1f else 0f)
             .width(width)
             .aspectRatio(2f / 3f)
-            // Bambi 1.0.6: el foco (clickable) va ANTES que la escala. Si la escala va delante, el rectángulo que
+            // Tambor 1.0.6: el foco (clickable) va ANTES que la escala. Si la escala va delante, el rectángulo que
             // la tarjeta pide "traer a la vista" crece con la animación y la lista de filas da un "saltito".
             .onFocusChanged {
                 focused = it.isFocused
@@ -128,7 +128,7 @@ fun PosterCard(
     }
 }
 
-/** Póster de catálogo (filas de Inicio, Mi lista…): en Bambi es el mismo póster sin texto debajo. */
+/** Póster de catálogo (filas de Inicio, Mi lista…): en Tambor es el mismo póster sin texto debajo. */
 @Composable
 fun CatalogPosterCard(
     item: CatalogItem,

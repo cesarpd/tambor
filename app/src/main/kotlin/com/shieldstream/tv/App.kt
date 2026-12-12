@@ -10,6 +10,7 @@ import androidx.work.Configuration
 import androidx.hilt.work.HiltWorkerFactory
 import com.shieldstream.tv.domain.ApiService
 import com.shieldstream.tv.domain.EpisodeTrackingRepository
+import com.shieldstream.tv.media.PlaybackTrace
 import com.shieldstream.tv.watchnext.WatchNextManager
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -47,10 +48,11 @@ class App : Application(), ImageLoaderFactory, Configuration.Provider {
         ) ?: AppLanguage.default()
         super.onCreate()
         StartupTrace.mark("App inyectada")
+        PlaybackTrace.init(this)
         tokenStore.seedOnce(TokenStore.RD_TOKEN, BuildConfig.RD_TOKEN)
         tokenStore.seedOnce(TokenStore.TMDB_KEY, BuildConfig.TMDB_API_KEY)
         tokenStore.seedOnce(TokenStore.SUBDL_KEY, BuildConfig.SUBDL_API_KEY)
-        // Solo en Bambi Pruebas: si no hay ningún addon, se deja preconfigurado Torrentio (código abierto) limitado
+        // Solo en Tambor Pruebas: si no hay ningún addon, se deja preconfigurado Torrentio (código abierto) limitado
         // a las webs españolas, para tener una sección solo con fuentes en castellano. Se quita desde Ajustes → Addons.
         if (BuildConfig.DEBUG) {
             tokenStore.seedOnce(TokenStore.keyNameFor(ApiService.AIOSTREAMS), DEBUG_SPANISH_ADDON)

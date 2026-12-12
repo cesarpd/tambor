@@ -71,7 +71,7 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-pruebas"
-            manifestPlaceholders["appLabel"] = "Bambi (pruebas)"
+            manifestPlaceholders["appLabel"] = "Tambor (pruebas)"
         }
         release {
             isMinifyEnabled = false
@@ -84,8 +84,7 @@ android {
             initWith(getByName("release"))
             isDebuggable = false
             applicationIdSuffix = ".debug"
-            versionNameSuffix = "-benchmark"
-            manifestPlaceholders["appLabel"] = "Bambi (benchmark)"
+            manifestPlaceholders["appLabel"] = "Tambor"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
         }
