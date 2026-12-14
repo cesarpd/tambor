@@ -172,6 +172,27 @@ fun ProfileEditScreen(
                         )
                     }
                     Spacer(Modifier.height(12.dp))
+                    Text(localizedStringResource(StringsR.string.settings_audio_output), color = ProfileMuted, fontSize = 16.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OptionChip(
+                            text = localizedStringResource(StringsR.string.settings_audio_dolby),
+                            highlighted = !profile.audioPcmAlways,
+                            onClick = { viewModel.setAudioPcm(false) },
+                        )
+                        OptionChip(
+                            text = localizedStringResource(StringsR.string.settings_audio_stereo),
+                            highlighted = profile.audioPcmAlways,
+                            onClick = { viewModel.setAudioPcm(true) },
+                        )
+                    }
+                    Text(
+                        localizedStringResource(StringsR.string.settings_audio_output_hint),
+                        color = ProfileMuted,
+                        fontSize = 14.sp,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                    Spacer(Modifier.height(12.dp))
                     Text(localizedStringResource(StringsR.string.settings_default_subtitles), color = ProfileMuted, fontSize = 16.sp)
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

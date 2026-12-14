@@ -180,6 +180,8 @@ class PlayerViewModel @Inject constructor(
     val subtitleAppearance: StateFlow<SubtitleAppearance> = _subtitleAppearance.asStateFlow()
     val tracksPanelCard: StateFlow<Boolean> = settings.tracksPanelCard.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     private val experimentalSubtitleSync = profiles.active.value.experimentalSubtitleSync
+    /** Con estéreo forzado por perfil nunca se habilita el passthrough Dolby (el volumen del mando es lo primero). */
+    private val audioPcmAlways = profiles.active.value.audioPcmAlways
     val matchContentFrameRate = profiles.active.value.matchContentFrameRate
     private val frameRateProbe = EarlyFrameRateProbe(media3Factory.dataSourceFactory)
     var earlyFrameRate: Float? = null
@@ -343,7 +345,8 @@ class PlayerViewModel @Inject constructor(
      * setPlaybackSpeed. Al volver a 1x se recupera el audio directo (surround).
      */
     private fun maybeSwitchAudioModeForSpeed(player: ExoPlayer) {
-        val wantsPcm = _playbackSpeed.value != 1f
+        // Con estéreo forzado por perfil no hay ida y vuelta: PCM siempre, aunque la velocidad vuelva a 1x.
+        val wantsPcm = _playbackSpeed.value != 1f || audioPcmAlways
         if (wantsPcm == forcePcmAudio) return
         val audioMime = player.audioFormat?.sampleMimeType ?: player.currentTracks.groups
             .firstOrNull { it.type == C.TRACK_TYPE_AUDIO && it.isSelected }
@@ -671,7 +674,7 @@ class PlayerViewModel @Inject constructor(
         earlyFrameRate = if (matchContentFrameRate) frameRateProbe.probe(url) else null
         if (matchContentFrameRate) trace("frame_rate_probe_finished", "rate=$earlyFrameRate")
         if (!playbackVisible || generation != playerGeneration) return
-        forcePcmAudio = _playbackSpeed.value != 1f
+        forcePcmAudio = audioPcmAlways || _playbackSpeed.value != 1f
         audioSwitchJob?.cancel()
         audioOutput = AudioOutputSwitch(forcePcmAudio)
         val player = media3Factory.createPlayer(policy, audioOutput)

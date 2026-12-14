@@ -8,6 +8,10 @@
     <string name="settings_edit_profile">Editar perfil</string>
     <string name="settings_color">Color</string>
     <string name="settings_audio_for_this_profile">Audio de este perfil</string>
+    <string name="settings_audio_output">Salida de audio</string>
+    <string name="settings_audio_dolby">Dolby directo</string>
+    <string name="settings_audio_stereo">Estéreo (PCM)</string>
+    <string name="settings_audio_output_hint">Dolby directo manda el bitstream original al televisor: en parlantes del TV el volumen del mando no puede cambiarlo. Estéreo decodifica en el box y el volumen del mando siempre lo controla.</string>
     <string name="settings_spanish_only_on">Solo en español: Sí</string>
     <string name="settings_spanish_only_off">Solo en español: No</string>
     <string name="settings_spanish_first_on">Español primero: Sí</string>

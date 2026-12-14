@@ -97,6 +97,11 @@ class ProfileEditViewModel @Inject constructor(
         it.copy(profile = it.profile.copy(subtitlePreference = preference))
     }
 
+    /** Estéreo PCM forzado: sin passthrough Dolby, el volumen del mando controla la salida. */
+    fun setAudioPcm(enabled: Boolean) = edit {
+        it.copy(profile = it.profile.copy(audioPcmAlways = enabled))
+    }
+
     fun toggleCategory(category: Category) {
         val state = _uiState.value as? ProfileEditUiState.Editing ?: return
         val hidden = state.profile.hiddenCategories

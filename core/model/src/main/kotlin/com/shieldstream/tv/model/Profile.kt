@@ -14,6 +14,8 @@ data class Profile(
     val subtitleAppearance: SubtitleAppearance = SubtitleAppearance(),
     val experimentalSubtitleSync: Boolean = true,
     val matchContentFrameRate: Boolean = true,
+    /** Fuerza salida estéreo PCM (sin passthrough Dolby) para que el volumen del mando la controle. */
+    val audioPcmAlways: Boolean = false,
     /** Acento de la app para este perfil (progreso, focos, indicadores). */
     val theme: ProfileTheme = ProfileTheme.OCEAN,
     /** Icono de perfil (URL de imagen). Sin él, la inicial sobre el color de [avatar]. */

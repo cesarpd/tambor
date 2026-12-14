@@ -8,6 +8,10 @@
     <string name="settings_edit_profile">Edit profile</string>
     <string name="settings_color">Color</string>
     <string name="settings_audio_for_this_profile">Audio for this profile</string>
+    <string name="settings_audio_output">Audio output</string>
+    <string name="settings_audio_dolby">Dolby direct</string>
+    <string name="settings_audio_stereo">Stereo (PCM)</string>
+    <string name="settings_audio_output_hint">Dolby direct sends the original bitstream to the TV: on TV speakers the remote volume cannot change it. Stereo decodes in the box and the remote volume always controls it.</string>
     <string name="settings_spanish_only_on">Spanish only: On</string>
     <string name="settings_spanish_only_off">Spanish only: Off</string>
     <string name="settings_spanish_first_on">Spanish first: On</string>

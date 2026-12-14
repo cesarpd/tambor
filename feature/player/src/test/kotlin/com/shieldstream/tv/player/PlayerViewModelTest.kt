@@ -18,6 +18,7 @@ import com.shieldstream.tv.domain.SkipSegmentsRepository
 import com.shieldstream.tv.domain.SubtitleRepository
 import com.shieldstream.tv.domain.TraktRepository
 import com.shieldstream.tv.domain.WatchProgressRepository
+import com.shieldstream.tv.media.AudioOutputSwitch
 import com.shieldstream.tv.media.Media3Factory
 import com.shieldstream.tv.media.PlaybackPolicyProvider
 import com.shieldstream.tv.model.CatalogItem
@@ -153,8 +154,29 @@ class PlayerViewModelTest {
     }
 
     @Test
-    fun `changing speed with Dolby audio switches to PCM without recreating the player`() = runBlocking {
+    fun `profile forced stereo starts the player in PCM at 1x speed`() = runBlocking {
         val players = FakePlayers(Tracks.EMPTY)
+        val fixture = fixture(players, flowOf(40), SubtitlePreference.OFF, audioPcmAlways = true)
+        fixture.viewModel.start()
+        yield()
+
+        assertTrue(fixture.audioOutputs.first().pcmOnly)
+        fixture.viewModel.onStop()
+    }
+
+    @Test
+    fun `default audio output keeps passthrough available at 1x speed`() = runBlocking {
+        val players = FakePlayers(Tracks.EMPTY)
+        val fixture = fixture(players, flowOf(40), SubtitlePreference.OFF, audioPcmAlways = false)
+        fixture.viewModel.start()
+        yield()
+
+        assertTrue(!fixture.audioOutputs.first().pcmOnly)
+        fixture.viewModel.onStop()
+    }
+
+    @Test
+    fun `changing speed with Dolby audio switches to PCM without recreating the player`() = runBlocking {        val players = FakePlayers(Tracks.EMPTY)
         val fixture = fixture(players, flowOf(40), SubtitlePreference.OFF)
         fixture.viewModel.start()
         yield()
@@ -249,6 +271,7 @@ class PlayerViewModelTest {
         bufferSecondsFlow: Flow<Int>,
         subtitlePreference: SubtitlePreference,
         next: NextEpisode? = null,
+        audioPcmAlways: Boolean = false,
     ): Fixture {
         val policy = PlaybackPolicy.automatic(512L * 1024 * 1024)
         val media3Factory = mockk<Media3Factory>()
@@ -259,6 +282,11 @@ class PlayerViewModelTest {
             every { resolve(any(), any(), any()) } returns policy
         }
         val resolve = mockk<ResolveStreamUseCase>()
+        val audioOutputs = mutableListOf<AudioOutputSwitch>()
+        every { media3Factory.createPlayer(any(), any()) } answers {
+            audioOutputs += secondArg<AudioOutputSwitch>()
+            players.create()
+        }
         every { resolve.invoke(any<StreamSource>()) } returns flowOf<ResolveState>(
             ResolveState.Ready("https://example.test/video"),
         )
@@ -278,6 +306,7 @@ class PlayerViewModelTest {
             spanishOnlySources = false,
             subtitlePreference = subtitlePreference,
             matchContentFrameRate = false,
+            audioPcmAlways = audioPcmAlways,
         )
         val profiles = mockk<ProfileRepository> {
             every { active } returns MutableStateFlow(profile)
@@ -309,6 +338,7 @@ class PlayerViewModelTest {
             watchProgress = watchProgress,
             holder = holder,
             media3Factory = media3Factory,
+            audioOutputs = audioOutputs,
             viewModel = PlayerViewModel(
                 media3Factory = media3Factory,
                 playbackPolicies = playbackPolicies,
@@ -361,6 +391,7 @@ class PlayerViewModelTest {
         val watchProgress: WatchProgressRepository,
         val holder: SelectedContentHolder,
         val media3Factory: Media3Factory,
+        val audioOutputs: List<AudioOutputSwitch> = emptyList(),
     )
 
     private class FakePlayers(private val tracks: Tracks) {
